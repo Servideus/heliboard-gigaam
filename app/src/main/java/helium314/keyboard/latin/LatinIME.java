@@ -105,6 +105,7 @@ import java.util.concurrent.TimeUnit;
 import androidx.annotation.NonNull;
 import helium314.keyboard.gigaam.GigaamDictation;
 import helium314.keyboard.gigaam.MicPermissionActivity;
+import helium314.keyboard.gigaam.ModelDownloadActivity;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
@@ -1486,7 +1487,10 @@ public class LatinIME extends InputMethodService implements
                     startActivity(new Intent(LatinIME.this, MicPermissionActivity.class)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                     return;
-                case NO_MODEL: message = R.string.gigaam_no_model; break;
+                case NO_MODEL:
+                    startActivity(new Intent(LatinIME.this, ModelDownloadActivity.class)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    return;
                 case NATIVE_UNAVAILABLE: message = R.string.gigaam_native_unavailable; break;
                 case CAPTURE_FAILED: message = R.string.gigaam_capture_failed; break;
                 case TRANSCRIBE_FAILED: message = R.string.gigaam_transcribe_failed; break;

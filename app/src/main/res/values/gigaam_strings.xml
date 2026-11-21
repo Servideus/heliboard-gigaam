@@ -2,9 +2,24 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- GigaAM dictation messages; Russian only, like the model. -->
 <resources>
-    <string name="gigaam_no_model" translatable="false">GigaAM: нет модели распознавания</string>
     <string name="gigaam_native_unavailable" translatable="false">GigaAM: ядро распознавания не загрузилось</string>
     <string name="gigaam_capture_failed" translatable="false">GigaAM: микрофон не включился</string>
     <string name="gigaam_transcribe_failed" translatable="false">GigaAM: ошибка распознавания</string>
     <string name="gigaam_empty_audio" translatable="false">GigaAM: речь не распознана</string>
+
+    <string name="gigaam_download_title" translatable="false">Модель GigaAM</string>
+    <string name="gigaam_model_needed" translatable="false">Для диктовки нужна модель распознавания GigaAM, %1$s. Она скачивается один раз с huggingface.co и работает без интернета. Лучше качать по Wi-Fi.</string>
+    <string name="gigaam_download" translatable="false">Скачать</string>
+    <string name="gigaam_download_starting" translatable="false">Запускаем загрузку…</string>
+    <string name="gigaam_download_progress" translatable="false">Загружено %1$d%% (%2$s из %3$s). Загрузка идёт в фоне, этот экран можно закрыть.</string>
+    <string name="gigaam_download_waiting" translatable="false">Ждём сеть. Загрузка продолжится сама.</string>
+    <string name="gigaam_download_checking" translatable="false">Проверяем файлы…</string>
+    <string name="gigaam_download_failed" translatable="false">Загрузка не удалась (код %1$d).</string>
+    <string name="gigaam_download_error" translatable="false">Ошибка: %1$s</string>
+    <string name="gigaam_file_corrupt" translatable="false">Скачанный файл повреждён. Нажмите «Скачать» ещё раз.</string>
+    <string name="gigaam_no_space" translatable="false">Мало места: нужно %1$s свободных.</string>
+    <string name="gigaam_model_ready" translatable="false">Модель скачана. Нажмите микрофон на клавиатуре и говорите.</string>
+    <string name="gigaam_cancel" translatable="false">Отменить</string>
+    <string name="gigaam_retry" translatable="false">Повторить</string>
+    <string name="gigaam_done" translatable="false">Готово</string>
 </resources>

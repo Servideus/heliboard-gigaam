@@ -23,9 +23,15 @@ Licence: GPL-3.0, as HeliBoard.
 
 ## Model
 
-The app has no internet permission. The model (5 files, about 227 MB, see `ModelSpec.kt` in
-gigaam-android-ime) goes to `no_backup/models/gigaam-v3-e2e-rnnt-int8` (kept out of Android backup).
-On the debug build:
+The mic key opens `gigaam/ModelDownloadActivity` when the model is missing. It downloads the five
+files (about 227 MB) from huggingface.co through the system DownloadManager (resumes, waits for the
+network, goes on after the screen closes), then checks size and SHA-256 and moves each file in.
+`com/servideus/gigaamime/data/ModelRepository.kt` and `ModelSpec.kt` are copied from
+gigaam-android-ime; only the folder (`noBackupFilesDir`) and the notification string differ.
+The `INTERNET` permission is added for this download only; HeliBoard itself has none.
+
+The model goes to `no_backup/models/gigaam-v3-e2e-rnnt-int8` (kept out of Android backup).
+To skip the download on the debug build, copy the files with adb:
 
 ```
 adb push <model files> /data/local/tmp/gigaam-model/
@@ -49,6 +55,9 @@ Debug build on an Infinix X6833B, Android 14, next to the stock HeliBoard 4.2 (b
   The key was red while recording and its usual colour after.
 - A second dictation right after: one space between the sentences, 0.9 s after stop.
 - System Back during speech: the phrase was transcribed and inserted, no crash in logcat.
+- In-app download (same day): with the model moved away, the mic key opened the download screen;
+  «Скачать» fetched 226 MB over home Wi-Fi in about a minute with a progress bar, all five files
+  passed the SHA-256 check, and the next dictation typed the phrase 1.6 s after stop.
 - Space-bar swipe of 70 px left moved the cursor 2 letters.
 - Keyboard process after dictation: 558 MB PSS (the model stayed loaded).
 - Later the same day: the model is unloaded 60 s after the last dictation. PSS 179 MB before,
@@ -57,4 +66,4 @@ Debug build on an Infinix X6833B, Android 14, next to the stock HeliBoard 4.2 (b
 
 Not tested: word suggestions after dictation, dictating into a half-typed word or right after a picked
 suggestion, the wrong-field guard (text dropped when the field changes before the result), the release
-build, a model download inside the app (there is none yet).
+build, a download cut off by the network, not enough free space.
