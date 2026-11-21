@@ -15,7 +15,10 @@ Licence: GPL-3.0, as HeliBoard.
 - `src/main/jniLibs/arm64-v8a`: prebuilt `libgigaam_core.so` and `libonnxruntime.so` (ONNX Runtime
   1.22.0) from gigaam-android-ime commit 1cc62f3.
 - `LatinIME`: the voice key toggles GigaAM instead of switching to another voice keyboard; the text
-  goes in through `onTextInput`, like emoji search. Hiding the keyboard stops a recording.
+  goes in through `onTextInput`, like emoji search. A half-typed word is committed as typed first
+  (no autocorrect), and the text ends in a phantom space like a picked suggestion: a word typed next
+  gets a space, punctuation does not (`InputLogic.hasPhantomSpace` / `setPhantomSpaceAfterDictation`).
+  Hiding the keyboard stops a recording.
 - The voice key shows without another voice keyboard and is pinned by default (right of the
   suggestion strip). It turns red while recording and fades while transcribing.
 - The model is unloaded 60 s after the last dictation (about 0.4 GB freed) and loads again
@@ -54,6 +57,12 @@ Debug build on an Infinix X6833B, Android 14, next to the stock HeliBoard 4.2 (b
   клавиатуру.» appeared 1.3 s after the second press (first dictation, model loaded during recording).
   The key was red while recording and its usual colour after.
 - A second dictation right after: one space between the sentences, 0.9 s after stop.
+- Spacing, read exactly (the test page URL-encodes the field into its title, because a page title
+  collapses spaces; earlier spacing results above came from the collapsed title): with real key taps,
+  «приве» showed Russian suggestions. Dictation after the half-typed word gave «Приве Как дела?»
+  (before the fix it autocorrected to «Привело»); after the picked suggestion «Привело Как дела?»
+  (before: two spaces); two dictations in a row, one space; a comma right after, «пробелов.,»
+  (before: «пробелов. ,»); a letter right after, «дела? п».
 - System Back during speech: the phrase was transcribed and inserted, no crash in logcat.
 - In-app download (same day): with the model moved away, the mic key opened the download screen;
   «Скачать» fetched 226 MB over home Wi-Fi in about a minute with a progress bar, all five files
@@ -64,6 +73,10 @@ Debug build on an Infinix X6833B, Android 14, next to the stock HeliBoard 4.2 (b
   640 MB right after a dictation, 223 MB 70 s later («Model unloaded» in the log). The next
   dictation reloaded it while recording; its text came 0.9 s after stop.
 
-Not tested: word suggestions after dictation, dictating into a half-typed word or right after a picked
-suggestion, the wrong-field guard (text dropped when the field changes before the result), the release
-build, a download cut off by the network, not enough free space.
+Not tested: the wrong-field guard (text dropped when the field changes before the result), the release
+build, a download cut off by the network, not enough free space, the cancel button, the failed state with
+retry, a download over mobile data (DownloadManager allows it by default), finishing a download that
+completed while the screen was closed (the files are checked and moved in only while it is open).
+Once the model is installed, nothing reopens the download screen or deletes the model.
+
+Before publishing: notices for ONNX Runtime and the GigaAM model are missing.

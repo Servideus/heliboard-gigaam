@@ -2372,6 +2372,16 @@ public final class InputLogic {
      * @param settingsValues the current values of the settings.
      * @param separatorString the separator that's causing the commit, or NOT_A_SEPARATOR if none.
      */
+    /** GigaAM: whether the next text gets an automatic space, as after a picked suggestion. */
+    public boolean hasPhantomSpace() {
+        return mSpaceState == SpaceState.PHANTOM;
+    }
+
+    /** GigaAM: dictated text acts like a picked suggestion: a word typed next gets a space, punctuation does not. */
+    public void setPhantomSpaceAfterDictation() {
+        mSpaceState = SpaceState.PHANTOM;
+    }
+
     public void commitTyped(final SettingsValues settingsValues, final String separatorString) {
         if (!mWordComposer.isComposingWord()) return;
         final String typedWord = mWordComposer.getTypedWord();

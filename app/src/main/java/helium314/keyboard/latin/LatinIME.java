@@ -1473,10 +1473,14 @@ public class LatinIME extends InputMethodService implements
                 Log.w(TAG, "GigaAM text dropped: the field changed after stop");
                 return;
             }
+            // A half-typed word stays as typed; otherwise onTextInput would autocorrect it.
+            mInputLogic.commitTyped(mSettings.getCurrent(), LastComposedWord.NOT_A_SEPARATOR);
+            // After a picked suggestion HeliBoard adds the space itself (phantom space).
             final CharSequence before = ic.getTextBeforeCursor(1, 0);
-            final boolean needsSpace = before != null && before.length() > 0
-                    && !Character.isWhitespace(before.charAt(0));
-            onTextInput((needsSpace ? " " : "") + text + " ");
+            final boolean needsSpace = !mInputLogic.hasPhantomSpace() && before != null
+                    && before.length() > 0 && !Character.isWhitespace(before.charAt(0));
+            onTextInput((needsSpace ? " " : "") + text);
+            mInputLogic.setPhantomSpaceAfterDictation();
         }
 
         @Override
