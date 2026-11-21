@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.ScrollView
 import android.widget.TextView
 import com.servideus.gigaamime.data.CorruptModelFileException
 import com.servideus.gigaamime.data.DownloadState
@@ -47,7 +48,8 @@ class ModelDownloadActivity : Activity() {
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000 }
         button = Button(this)
         secondButton = Button(this)
-        setContentView(LinearLayout(this).apply {
+        // Scrolls, so the buttons stay reachable with a large system font.
+        setContentView(ScrollView(this).apply { addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(pad, pad, pad, pad)
@@ -59,7 +61,7 @@ class ModelDownloadActivity : Activity() {
                 addView(button)
                 addView(secondButton, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = pad / 2 })
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = pad })
-        })
+        }) })
     }
 
     override fun onResume() {

@@ -32,6 +32,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -46,6 +48,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.servideus.gigaamime.data.GigaamModel
+import com.servideus.gigaamime.data.ModelRepository
+import helium314.keyboard.gigaam.ModelDownloadActivity
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.Theme
@@ -182,6 +187,29 @@ fun WelcomeWizard(
                         painterResource(R.drawable.sym_keyboard_language_switch),
                         close
                     )
+                    // HeliBoard GigaAM: offer the dictation model right away, not on the first mic press.
+                    val repository = remember { ModelRepository(ctx) }
+                    var modelReady by remember { mutableStateOf(repository.isModelDownloaded(GigaamModel.INT8)) }
+                    val modelLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+                        modelReady = repository.isModelDownloaded(GigaamModel.INT8)
+                    }
+                    if (!modelReady) {
+                        Spacer(Modifier.height(4.dp))
+                        Row(
+                            Modifier.clickable { modelLauncher.launch(Intent(ctx, ModelDownloadActivity::class.java)) }
+                                .background(color = stepBackgroundColor)
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.sym_keyboard_voice_lxx),
+                                null,
+                                Modifier.padding(end = 6.dp).size(32.dp),
+                                tint = textColor
+                            )
+                            Text(stringResource(R.string.gigaam_setup_download), Modifier.weight(1f))
+                        }
+                    }
                     Spacer(Modifier.height(4.dp))
                     Row(
                         Modifier.clickable { finish() }
