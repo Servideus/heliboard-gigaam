@@ -27,10 +27,9 @@ This is an unofficial build based on HeliBoard 4.2 (October 2026). It is not aff
 1. Download [heliboard-gigaam.apk](https://github.com/Servideus/heliboard-gigaam/releases/latest/download/heliboard-gigaam.apk) and open it on the phone.
 2. Android asks whether apps from this source may be installed. Allow it. Google Play Protect may warn about an unknown app; it does so for every app from outside the Play Store.
 3. Open «HeliBoard GigaAM». The setup wizard enables and selects the keyboard. Android warns that a keyboard can collect typed text; it shows this for every third-party keyboard (see Privacy).
-4. Open any text field and tap the microphone on the right above the keys:
-   1. Allow microphone access.
-   2. In the «Модель GigaAM» window, tap «Скачать». The download runs in the background, so the window can be closed. When it finishes, tap the microphone again; the app then checks the files.
-5. Done. Tap the microphone, speak, tap it again.
+4. On the wizard's last step, tap «Скачать модель для диктовки», then «Скачать». The download runs in the background, so the window can be closed: the microphone opens it again later and checks the files. If you skip this step, the same window opens on the first microphone tap.
+5. Open any text field and tap the microphone on the right above the keys. The first time, allow microphone access.
+6. Done. Tap the microphone, speak, tap it again.
 
 The Russian suggestion dictionary is built in. Other settings are described in the [HeliBoard wiki](https://github.com/HeliBorg/HeliBoard/wiki).
 

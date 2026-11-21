@@ -121,3 +121,7 @@ Checked on the debug build (Infinix X6833B, Android 14, normal font size): step 
 it opened the model window with the short text and one «Скачать» button, all on screen. With the
 model copied in, the window said the model is ready, and after «Готово» the row was gone.
 Not tested: a large system font, the download from the wizard itself.
+
+Release 1.0.2 (`heliboard-gigaam.apk`, SHA-256 `4ba1f461b8758e85ca8b35c8ba7ec2c7e6969233638ef1d186993b8540dfe3be`,
+same certificate, v2 and v3, aligned) installed over 1.0.1: the keyboard stayed the default one and the
+microphone permission stayed. Dictation on 1.0.2 itself was not tried; its code did not change.
