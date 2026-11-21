@@ -33,6 +33,7 @@ class ModelDownloadActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var progress: ProgressBar
     private lateinit var button: Button
+    private lateinit var secondButton: Button
     private var pollJob: Job? = null
     private var busy = false
     private var message: String? = null
@@ -45,13 +46,19 @@ class ModelDownloadActivity : Activity() {
         status = TextView(this).apply { textSize = 16f }
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000 }
         button = Button(this)
+        secondButton = Button(this)
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(pad, pad, pad, pad)
             addView(status)
             addView(progress, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = pad })
-            addView(button, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = pad })
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                addView(button)
+                addView(secondButton, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = pad / 2 })
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = pad })
         })
     }
 
@@ -78,37 +85,48 @@ class ModelDownloadActivity : Activity() {
     private fun render() {
         if (busy) return
         val size = Formatter.formatShortFileSize(this, model.totalBytes)
+        val download: Pair<Int, () -> Unit> = R.string.gigaam_download to { start() }
         if (repository.isModelDownloaded(model)) {
-            show(getString(R.string.gigaam_model_ready), null, R.string.gigaam_done) { finish() }
+            show(getString(R.string.gigaam_model_ready), null, R.string.gigaam_done to { finish() })
             return
         }
         when (val state = repository.downloadState(model)) {
-            DownloadState.None -> show(message ?: getString(R.string.gigaam_model_needed, size), null, R.string.gigaam_download) { start() }
+            DownloadState.None -> show(message ?: getString(R.string.gigaam_model_needed, size), null, download)
             is DownloadState.Running -> {
-                val text = if (state.waitingForNetwork) getString(R.string.gigaam_download_waiting)
-                else getString(
-                    R.string.gigaam_download_progress,
-                    (100 * state.downloadedBytes / state.totalBytes).toInt(),
-                    Formatter.formatShortFileSize(this, state.downloadedBytes), size,
-                )
-                show(text, (1000 * state.downloadedBytes / state.totalBytes).toInt(), R.string.gigaam_cancel) {
+                val cancel: Pair<Int, () -> Unit> = R.string.gigaam_cancel to {
                     repository.cancelDownload()
                     message = null
                     render()
                 }
+                val permille = (1000 * state.downloadedBytes / state.totalBytes).toInt()
+                if (state.waitingForNetwork) {
+                    show(getString(R.string.gigaam_download_waiting), permille, cancel)
+                } else {
+                    val text = getString(
+                        R.string.gigaam_download_progress,
+                        (100 * state.downloadedBytes / state.totalBytes).toInt(),
+                        Formatter.formatShortFileSize(this, state.downloadedBytes), size,
+                    )
+                    show(text, permille, cancel)
+                }
             }
-            is DownloadState.Failed -> show(getString(R.string.gigaam_download_failed, state.reason), null, R.string.gigaam_retry) { start() }
+            is DownloadState.Failed -> show(getString(R.string.gigaam_download_failed, state.reason), null, download)
             DownloadState.Complete -> finalizeDownload()
         }
     }
 
-    private fun show(text: String, permille: Int?, buttonText: Int, onClick: () -> Unit) {
+    /** Shows [text], the progress bar when [permille] is set, and one or two buttons (label to action). */
+    private fun show(text: String, permille: Int?, first: Pair<Int, () -> Unit>, second: Pair<Int, () -> Unit>? = null) {
         status.text = text
         progress.visibility = if (permille == null) android.view.View.GONE else android.view.View.VISIBLE
         if (permille != null) progress.progress = permille
-        button.setText(buttonText)
-        button.isEnabled = true
-        button.setOnClickListener { onClick() }
+        for ((view, action) in listOf(button to first, secondButton to second)) {
+            view.visibility = if (action == null) android.view.View.GONE else android.view.View.VISIBLE
+            if (action == null) continue
+            view.setText(action.first)
+            view.isEnabled = true
+            view.setOnClickListener { action.second() }
+        }
     }
 
     private fun start() = runBusy(getString(R.string.gigaam_download_starting)) {
@@ -134,6 +152,7 @@ class ModelDownloadActivity : Activity() {
         busy = true
         status.text = text
         button.isEnabled = false
+        secondButton.isEnabled = false
         scope.launch {
             try { block() } finally { busy = false; render() }
         }

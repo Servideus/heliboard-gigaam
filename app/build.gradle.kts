@@ -13,10 +13,10 @@ android {
         applicationId = "com.servideus.gigaamboard"
         minSdk = 26 // GigaAM native core
         targetSdk = 37
-        // HeliBoard GigaAM 1.0.0, based on HeliBoard 4.2 (versionCode 4201). Kept above upstream's
+        // HeliBoard GigaAM 1.0.1, based on HeliBoard 4.2 (versionCode 4201). Kept above upstream's
         // codes, because HeliBoard's settings upgrade compares stored and current version codes.
-        versionCode = 4201001
-        versionName = "1.0.0"
+        versionCode = 4201002
+        versionName = "1.0.1"
         ndk {
             abiFilters.clear()
             abiFilters.add("arm64-v8a") // the GigaAM core is built for arm64 only

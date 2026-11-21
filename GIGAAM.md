@@ -97,3 +97,10 @@ gigaam-android-ime 0.3.x), schemes v2 and v3, `zipalign -c` passed, package `com
 
 Not tested on the release: Wi-Fi off (the download should wait), a permanent microphone denial,
 the cancel button and retry, Android 8 to 13, other phones.
+
+## 2026-11-21: any network, with a warning (1.0.1)
+
+1.0.0 downloaded over Wi-Fi only. The owner decided the network is the user's choice: 1.0.1 has one
+«Скачать» button, DownloadManager's defaults (any network, roaming included), and a short warning in
+the text that mobile data, roaming above all, may cost money. A two-button version (Wi-Fi / mobile)
+was built and tried on the phone and then dropped as needless.

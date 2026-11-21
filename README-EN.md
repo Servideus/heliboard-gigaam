@@ -20,7 +20,7 @@ This is an unofficial build based on HeliBoard 4.2 (October 2026). It is not aff
 - An arm64 phone. Almost every phone released since 2017 is one.
 - Android 8.0 or newer. Tested on Android 14 (Infinix X6833B).
 - About 500 MB of free space while the model downloads. After that the model takes 226 MB.
-- Wi-Fi, once, to download the model. The download does not use mobile data; it waits for Wi-Fi.
+- Internet, once, to download the model (226 MB). Over mobile data, and roaming above all, the carrier may charge for it; Wi-Fi is easier.
 
 ## Install
 
