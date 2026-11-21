@@ -45,6 +45,7 @@ import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.settings.DebugSettings
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.gigaam.GigaamDictation
 import helium314.keyboard.latin.utils.ToolbarKey
 import helium314.keyboard.latin.utils.ToolbarMode
 import helium314.keyboard.latin.utils.addPinnedKey
@@ -504,6 +505,21 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         val show = Settings.getValues().mShowsVoiceInputKey
         toolbar.findViewWithTag<View>(ToolbarKey.VOICE)?.isVisible = show
         pinnedKeys.findViewWithTag<View>(ToolbarKey.VOICE)?.isVisible = show
+        setDictationState(dictationState)
+    }
+
+    /** GigaAM: the mic key turns red while recording and fades while transcribing. */
+    fun setDictationState(state: GigaamDictation.State) {
+        dictationState = state
+        val colors = Settings.getValues().mColors
+        for (key in listOfNotNull(
+            toolbar.findViewWithTag<ImageButton>(ToolbarKey.VOICE),
+            pinnedKeys.findViewWithTag<ImageButton>(ToolbarKey.VOICE),
+        )) {
+            if (state == GigaamDictation.State.RECORDING) key.setColorFilter(RECORDING_COLOR)
+            else key.clearColorFilter() // the normal colour is a tint on the drawable, not a filter
+            key.alpha = if (state == GigaamDictation.State.TRANSCRIBING) 0.4f else 1f
+        }
     }
 
     private fun updateKeys() {
@@ -549,6 +565,10 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     companion object {
+        private const val RECORDING_COLOR = 0xFFE53935.toInt()
+        /** Kept across strip views: the strip is recreated, a dictation goes on. */
+        private var dictationState = GigaamDictation.State.IDLE
+
         @JvmField
         var DEBUG_SUGGESTIONS = false
         private const val DEBUG_INFO_TEXT_SIZE_IN_DIP = 6.5f

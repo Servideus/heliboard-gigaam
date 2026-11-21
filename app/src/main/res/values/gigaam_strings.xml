@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- GigaAM dictation messages; Russian only, like the model. -->
+<resources>
+    <string name="gigaam_no_model" translatable="false">GigaAM: нет модели распознавания</string>
+    <string name="gigaam_native_unavailable" translatable="false">GigaAM: ядро распознавания не загрузилось</string>
+    <string name="gigaam_capture_failed" translatable="false">GigaAM: микрофон не включился</string>
+    <string name="gigaam_transcribe_failed" translatable="false">GigaAM: ошибка распознавания</string>
+    <string name="gigaam_empty_audio" translatable="false">GigaAM: речь не распознана</string>
+</resources>

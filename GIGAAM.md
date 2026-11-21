@@ -1,0 +1,55 @@
+# HeliBoard GigaAM
+
+HeliBoard 4.2 with on-device Russian dictation from [gigaam-android-ime](https://github.com/Servideus/gigaam-android-ime)
+on the mic key. The mic key records; the second press stops and types the text with punctuation.
+Licence: GPL-3.0, as HeliBoard.
+
+## What differs from HeliBoard 4.2
+
+- App id `com.servideus.gigaamboard`, name «HeliBoard GigaAM», own provider authorities, so it installs
+  next to HeliBoard. minSdk 26, arm64-v8a only (the GigaAM core is built for arm64).
+- `RECORD_AUDIO` permission; `gigaam/MicPermissionActivity` asks for it on the first mic press.
+- `gigaam/GigaamDictation.kt`: recording and transcription, taken from the GigaAM keyboard.
+  `com/servideus/gigaamime/...`: `AudioCapture` and the JNI bridge, kept in their package so the
+  JNI names of `libgigaam_core.so` match.
+- `src/main/jniLibs/arm64-v8a`: prebuilt `libgigaam_core.so` and `libonnxruntime.so` (ONNX Runtime
+  1.22.0) from gigaam-android-ime commit 1cc62f3.
+- `LatinIME`: the voice key toggles GigaAM instead of switching to another voice keyboard; the text
+  goes in through `onTextInput`, like emoji search. Hiding the keyboard stops a recording.
+- The voice key shows without another voice keyboard and is pinned by default (right of the
+  suggestion strip). It turns red while recording and fades while transcribing.
+
+## Model
+
+The app has no internet permission. The model (5 files, about 227 MB, see `ModelSpec.kt` in
+gigaam-android-ime) goes to `no_backup/models/gigaam-v3-e2e-rnnt-int8` (kept out of Android backup).
+On the debug build:
+
+```
+adb push <model files> /data/local/tmp/gigaam-model/
+adb shell "run-as com.servideus.gigaamboard.debug mkdir -p /data/user/0/com.servideus.gigaamboard.debug/no_backup/models/gigaam-v3-e2e-rnnt-int8"
+adb shell "cat /data/local/tmp/gigaam-model/<file> | run-as com.servideus.gigaamboard.debug sh -c 'cat > /data/user/0/com.servideus.gigaamboard.debug/no_backup/models/gigaam-v3-e2e-rnnt-int8/<file>'"
+```
+
+## Build on Windows
+
+`./tools/gigaam-build.ps1` (debug APK). Needs Android platform 37.0 and NDK 28.0.13004108.
+
+## Verification: 2026-11-21
+
+Debug build on an Infinix X6833B, Android 14, next to the stock HeliBoard 4.2 (both installed at once).
+
+- The mic key sits on the right of the collapsed suggestion strip from the first start.
+- First press without the permission opened the system dialog; after «allow», a press without the model
+  logged the model path (the toast itself was not captured). The model was then copied with adb.
+- TTS phrase from the PC speakers in a Chrome textarea: «Привет! Как дела? Сегодня я проверяю новую
+  клавиатуру.» appeared 1.3 s after the second press (first dictation, model loaded during recording).
+  The key was red while recording and its usual colour after.
+- A second dictation right after: one space between the sentences, 0.9 s after stop.
+- System Back during speech: the phrase was transcribed and inserted, no crash in logcat.
+- Space-bar swipe of 70 px left moved the cursor 2 letters.
+- Keyboard process after dictation: 558 MB PSS (the model stays loaded).
+
+Not tested: word suggestions after dictation, dictating into a half-typed word or right after a picked
+suggestion, the wrong-field guard (text dropped when the field changes before the result), the release
+build, a model download inside the app (there is none yet).

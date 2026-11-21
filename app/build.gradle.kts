@@ -10,14 +10,14 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "helium314.keyboard"
-        minSdk = 21
+        applicationId = "com.servideus.gigaamboard"
+        minSdk = 26 // GigaAM native core
         targetSdk = 37
         versionCode = 4201
         versionName = "4.2"
         ndk {
             abiFilters.clear()
-            abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
+            abiFilters.add("arm64-v8a") // the GigaAM core is built for arm64 only
         }
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }

@@ -28,6 +28,8 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.inputmethod.CompletionInfo;
+import android.view.inputmethod.InputConnection;
+import android.widget.Toast;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InlineSuggestion;
 import android.view.inputmethod.InlineSuggestionsRequest;
@@ -101,6 +103,8 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import androidx.annotation.NonNull;
+import helium314.keyboard.gigaam.GigaamDictation;
+import helium314.keyboard.gigaam.MicPermissionActivity;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
@@ -142,6 +146,8 @@ public class LatinIME extends InputMethodService implements
     private View mInputView;
     private InsetsOutlineProvider mInsetsUpdater;
     private SuggestionStripView mSuggestionStripView;
+    // GigaAM: on-device dictation on the mic key
+    private GigaamDictation mGigaamDictation;
 
     private RichInputMethodManager mRichImm;
     final KeyboardSwitcher mKeyboardSwitcher;
@@ -558,6 +564,7 @@ public class LatinIME extends InputMethodService implements
         super.onCreate();
 
         loadSettings();
+        mGigaamDictation = new GigaamDictation(this, new GigaamDictationListener());
         mClipboardHistoryManager.onCreate();
         mHandler.onCreate();
         if (FoldableUtils.INSTANCE.isFoldable())
@@ -705,6 +712,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onDestroy() {
+        mGigaamDictation.release();
         mClipboardHistoryManager.onDestroy();
         mDictionaryFacilitator.closeDictionaries();
         mSettings.onDestroy();
@@ -804,6 +812,8 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onFinishInputView(final boolean finishingInput) {
+        // A hidden keyboard must not keep the microphone on; what was said is still transcribed.
+        mGigaamDictation.stopIfRecording();
         StatsUtils.onFinishInputView();
         mHandler.onFinishInputView(finishingInput);
         mStatsUtilsManager.onFinishInputView();
@@ -1429,7 +1439,7 @@ public class LatinIME extends InputMethodService implements
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
-            mRichImm.switchToShortcutIme(this);
+            mGigaamDictation.toggle();
         }
         final InputTransaction completeInputTransaction =
                 mInputLogic.onCodeInput(mSettings.getCurrent(), event,
@@ -1437,6 +1447,54 @@ public class LatinIME extends InputMethodService implements
                         mKeyboardSwitcher.getCurrentKeyboardScript(), mHandler);
         updateStateAfterInputTransaction(completeInputTransaction);
         mKeyboardSwitcher.onEvent(event, getCurrentAutoCapsState(), getCurrentRecapitalizeState());
+    }
+
+    /** GigaAM: shows the dictation state on the mic key and types the result like pasted text. */
+    private final class GigaamDictationListener implements GigaamDictation.Listener {
+        /** The field the recording stopped in; text for it must not land in another field. */
+        private String mStoppedInField;
+
+        @Override
+        public void onDictationState(@NonNull GigaamDictation.State state) {
+            if (state == GigaamDictation.State.TRANSCRIBING) mStoppedInField = currentFieldKey();
+            if (mSuggestionStripView != null) mSuggestionStripView.setDictationState(state);
+        }
+
+        private String currentFieldKey() {
+            final EditorInfo info = getCurrentInputEditorInfo();
+            return info == null ? null : info.packageName + "#" + info.fieldId;
+        }
+
+        @Override
+        public void onDictationText(@NonNull String text) {
+            final InputConnection ic = getCurrentInputConnection();
+            if (ic == null || !java.util.Objects.equals(mStoppedInField, currentFieldKey())) {
+                Log.w(TAG, "GigaAM text dropped: the field changed after stop");
+                return;
+            }
+            final CharSequence before = ic.getTextBeforeCursor(1, 0);
+            final boolean needsSpace = before != null && before.length() > 0
+                    && !Character.isWhitespace(before.charAt(0));
+            onTextInput((needsSpace ? " " : "") + text + " ");
+        }
+
+        @Override
+        public void onDictationProblem(@NonNull GigaamDictation.Problem problem, @Nullable String detail) {
+            final int message;
+            switch (problem) {
+                case NO_PERMISSION:
+                    startActivity(new Intent(LatinIME.this, MicPermissionActivity.class)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    return;
+                case NO_MODEL: message = R.string.gigaam_no_model; break;
+                case NATIVE_UNAVAILABLE: message = R.string.gigaam_native_unavailable; break;
+                case CAPTURE_FAILED: message = R.string.gigaam_capture_failed; break;
+                case TRANSCRIBE_FAILED: message = R.string.gigaam_transcribe_failed; break;
+                default: message = R.string.gigaam_empty_audio; break;
+            }
+            Log.w(TAG, "GigaAM " + problem + ": " + detail);
+            Toast.makeText(LatinIME.this, message, Toast.LENGTH_SHORT).show();
+        }
     }
 
     public void onTextInput(@Nullable String rawText) {
