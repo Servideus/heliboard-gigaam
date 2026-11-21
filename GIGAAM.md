@@ -80,3 +80,20 @@ completed while the screen was closed (the files are checked and moved in only w
 Once the model is installed, nothing reopens the download screen or deletes the model.
 
 Before publishing: notices for ONNX Runtime and the GigaAM model are missing.
+
+## Verification: 2026-11-21, release 1.0.0
+
+Signed release APK `heliboard-gigaam.apk`, SHA-256 `9a17e368ebd5f9d036a49bb1877946a8356548ea04fb694852ac14ed1971f44e`,
+certificate SHA-256 `2b2f7ac8014cd662d78eafd1638f18edba96f3c7525b7c805908a637851835ad` (the key of
+gigaam-android-ime 0.3.x), schemes v2 and v3, `zipalign -c` passed, package `com.servideus.gigaamboard`
+1.0.0 (4201001). Fresh install on the Infinix X6833B, Android 14, next to the debug build:
+
+- The setup screen greets «HeliBoard GigaAM»; the keyboard was enabled and selected with `ime`.
+- First mic press: the system microphone dialog. Second press: the download window («Модель GigaAM»).
+- «Скачать», then the window was closed at 10 %. 90 s later a mic press reopened it, it checked the
+  files and said the model was ready. So the download finishes even when the window was closed.
+- Dictation after «приве» typed with key taps: «Приве Привет! Как дела? Сегодня я проверяю новую
+  клавиатуру.» 1.3 s after stop. No crash in logcat, so R8 kept the JNI bridge and coroutines.
+
+Not tested on the release: Wi-Fi off (the download should wait), a permanent microphone denial,
+the cancel button and retry, Android 8 to 13, other phones.
