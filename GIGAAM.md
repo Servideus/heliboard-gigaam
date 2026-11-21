@@ -104,3 +104,9 @@ the cancel button and retry, Android 8 to 13, other phones.
 «Скачать» button, DownloadManager's defaults (any network, roaming included), and a short warning in
 the text that mobile data, roaming above all, may cost money. A two-button version (Wi-Fi / mobile)
 was built and tried on the phone and then dropped as needless.
+
+Release 1.0.1 (`heliboard-gigaam.apk`, SHA-256 `cf4640d2537b44e0e859126833633b23fcf2ec258cb90459aabb90767a5b9e2a`,
+same certificate) installed over 1.0.0 on the phone: the downloaded model, the microphone permission and
+the default-keyboard choice stayed; dictation typed «Обновление установилось, модель на месте.» 0.9 s
+after stop. On the debug build the download window showed the warning and one «Скачать» button, the
+download started and «Отменить» stopped it. Not tested: a download over real mobile data.
