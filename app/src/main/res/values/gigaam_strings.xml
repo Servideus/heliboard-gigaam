@@ -8,11 +8,11 @@
     <string name="gigaam_empty_audio" translatable="false">GigaAM: речь не распознана</string>
 
     <string name="gigaam_download_title" translatable="false">Модель GigaAM</string>
-    <string name="gigaam_model_needed" translatable="false">Для диктовки нужна модель распознавания GigaAM, %1$s. Она скачивается один раз с huggingface.co и работает без интернета. Лучше качать по Wi-Fi.</string>
+    <string name="gigaam_model_needed" translatable="false">Для диктовки нужна модель распознавания GigaAM, %1$s. Она скачивается один раз с huggingface.co, только по Wi-Fi, и дальше работает без интернета.</string>
     <string name="gigaam_download" translatable="false">Скачать</string>
     <string name="gigaam_download_starting" translatable="false">Запускаем загрузку…</string>
     <string name="gigaam_download_progress" translatable="false">Загружено %1$d%% (%2$s из %3$s). Загрузка идёт в фоне, этот экран можно закрыть.</string>
-    <string name="gigaam_download_waiting" translatable="false">Ждём сеть. Загрузка продолжится сама.</string>
+    <string name="gigaam_download_waiting" translatable="false">Ждём Wi-Fi. Загрузка продолжится сама, этот экран можно закрыть.</string>
     <string name="gigaam_download_checking" translatable="false">Проверяем файлы…</string>
     <string name="gigaam_download_failed" translatable="false">Загрузка не удалась (код %1$d).</string>
     <string name="gigaam_download_error" translatable="false">Ошибка: %1$s</string>
@@ -22,4 +22,5 @@
     <string name="gigaam_cancel" translatable="false">Отменить</string>
     <string name="gigaam_retry" translatable="false">Повторить</string>
     <string name="gigaam_done" translatable="false">Готово</string>
+    <string name="gigaam_mic_denied" translatable="false">Для диктовки разрешите доступ к микрофону: Разрешения → Микрофон</string>
 </resources>

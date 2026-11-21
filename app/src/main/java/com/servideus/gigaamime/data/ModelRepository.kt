@@ -83,7 +83,10 @@ class ModelRepository(context: Context) {
                     .setTitle(appContext.getString(R.string.gigaam_download_title))
                     .setDescription(artifact.fileName)
                     .setDestinationInExternalFilesDir(appContext, STAGING_DIR, artifact.fileName)
-                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE),
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
+                    // HeliBoard GigaAM: 226 MB, so Wi-Fi only; the download waits for it.
+                    .setAllowedOverMetered(false)
+                    .setAllowedOverRoaming(false),
             )
         }
         prefs.edit().putString(KEY_DOWNLOAD_IDS, ids.joinToString(",")).apply()
