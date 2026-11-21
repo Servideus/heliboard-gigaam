@@ -110,3 +110,14 @@ same certificate) installed over 1.0.0 on the phone: the downloaded model, the m
 the default-keyboard choice stayed; dictation typed «Обновление установилось, модель на месте.» 0.9 s
 after stop. On the debug build the download window showed the warning and one «Скачать» button, the
 download started and «Отменить» stopped it. Not tested: a download over real mobile data.
+
+## 2026-11-22: shorter model window, model step in setup
+
+A friend's phone with a large font cut off the model window: the text did not fit and the button was
+hidden. The text is now three short sentences, the window scrolls and uses the MinWidth dialog theme.
+The setup wizard's last step shows «Скачать модель для диктовки» while the model is missing.
+
+Checked on the debug build (Infinix X6833B, Android 14, normal font size): step 3 showed the new row;
+it opened the model window with the short text and one «Скачать» button, all on screen. With the
+model copied in, the window said the model is ready, and after «Готово» the row was gone.
+Not tested: a large system font, the download from the wizard itself.
