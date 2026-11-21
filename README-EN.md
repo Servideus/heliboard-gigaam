@@ -34,6 +34,17 @@ This is an unofficial build based on HeliBoard 4.2 (October 2026). It is not aff
 
 The Russian suggestion dictionary is built in. Other settings are described in the [HeliBoard wiki](https://github.com/HeliBorg/HeliBoard/wiki).
 
+## Glide typing
+
+Glide typing means entering a word with one finger stroke across the letters. As in HeliBoard, it needs Google's closed-source library. It cannot be shipped with the app, so it is loaded once by hand:
+
+1. Download `libjni_latinime.so` from the **arm64-v8a** folder [here](https://github.com/erkserkserks/openboard/tree/master/app/src/main/jniLibs) to the phone (the link comes from the [HeliBoard FAQ](https://github.com/HeliBorg/HeliBoard/wiki/FAQ)).
+2. Open the keyboard settings (gear on the bar) → **Advanced** → **Load gesture typing library** and pick the file.
+3. The app checks the file's checksum. If it warns about an unknown file, the download is the wrong one: better not load it.
+4. In **Gesture typing**, turn on **Enable gesture typing**.
+
+The library does not affect GigaAM dictation. Loading outside code means trusting its source; the app only checks that the file matches a known version.
+
 ## Privacy
 
 - Speech is transcribed only on the phone. Neither sound nor text is sent anywhere.
@@ -43,7 +54,7 @@ The Russian suggestion dictionary is built in. Other settings are described in t
 ## Limits
 
 - Dictation is Russian only, as is the GigaAM model.
-- Glide typing works only with Google's closed-source library, as in HeliBoard (see the HeliBoard wiki).
+- Glide typing has to be enabled by hand; see «Glide typing».
 - After a dictation the model stays in memory for a minute (about 0.4 GB), then it is unloaded. The next recording loads it again while you speak.
 - The model cannot be deleted or downloaded again from the app yet, only by uninstalling the app.
 - Stock HeliBoard settings do not carry over by themselves. HeliBoard's settings backup can save and restore them.
