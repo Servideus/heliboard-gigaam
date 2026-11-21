@@ -46,6 +46,7 @@ class GigaamDictation(private val context: Context, private val listener: Listen
 
     private var audioCapture: AudioCapture? = null
     private var livePieces: LivePieces? = null
+    private var unloadJob: Job? = null
     var state = State.IDLE
         private set(value) {
             field = value
@@ -97,6 +98,7 @@ class GigaamDictation(private val context: Context, private val listener: Listen
             return listener.onDictationProblem(Problem.CAPTURE_FAILED, it.message)
         }
         audioCapture = capture
+        unloadJob?.cancel()
         warmup() // loads the model while the user speaks; queued before the first piece
         livePieces = LivePieces().also { pieces ->
             pieces.job = scope.launch { transcribeWhileRecording(capture, pieces) }
@@ -123,6 +125,20 @@ class GigaamDictation(private val context: Context, private val listener: Listen
                 else -> listener.onDictationText(text)
             }
             Log.i(TAG, "TranscribeTiming: postStopMs=${SystemClock.elapsedRealtime() - stopAt}")
+            scheduleUnload()
+        }
+    }
+
+    /**
+     * The loaded model takes about 0.5 GB in the keyboard process. It is freed after a pause in
+     * dictation; the next recording loads it again while the user speaks.
+     */
+    private fun scheduleUnload() {
+        unloadJob?.cancel()
+        unloadJob = scope.launch {
+            delay(UNLOAD_AFTER_IDLE_MS)
+            runCatching { runNativeCall { GigaamNativeBridge.unload() } }
+            Log.i(TAG, "Model unloaded after ${UNLOAD_AFTER_IDLE_MS / 1000} s without dictation")
         }
     }
 
@@ -202,6 +218,7 @@ class GigaamDictation(private val context: Context, private val listener: Listen
     companion object {
         private const val TAG = "GigaamDictation"
         private const val LIVE_CHECK_INTERVAL_MS = 1_000L
+        private const val UNLOAD_AFTER_IDLE_MS = 60_000L
         /** Folder name under files/models; the native core resolves the same path from it. */
         const val MODEL_ID = "gigaam-v3-e2e-rnnt-int8"
         private val MODEL_FILES = listOf(

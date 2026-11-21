@@ -18,6 +18,8 @@ Licence: GPL-3.0, as HeliBoard.
   goes in through `onTextInput`, like emoji search. Hiding the keyboard stops a recording.
 - The voice key shows without another voice keyboard and is pinned by default (right of the
   suggestion strip). It turns red while recording and fades while transcribing.
+- The model is unloaded 60 s after the last dictation (about 0.4 GB freed) and loads again
+  while the next recording runs.
 
 ## Model
 
@@ -48,7 +50,10 @@ Debug build on an Infinix X6833B, Android 14, next to the stock HeliBoard 4.2 (b
 - A second dictation right after: one space between the sentences, 0.9 s after stop.
 - System Back during speech: the phrase was transcribed and inserted, no crash in logcat.
 - Space-bar swipe of 70 px left moved the cursor 2 letters.
-- Keyboard process after dictation: 558 MB PSS (the model stays loaded).
+- Keyboard process after dictation: 558 MB PSS (the model stayed loaded).
+- Later the same day: the model is unloaded 60 s after the last dictation. PSS 179 MB before,
+  640 MB right after a dictation, 223 MB 70 s later («Model unloaded» in the log). The next
+  dictation reloaded it while recording; its text came 0.9 s after stop.
 
 Not tested: word suggestions after dictation, dictating into a half-typed word or right after a picked
 suggestion, the wrong-field guard (text dropped when the field changes before the result), the release
