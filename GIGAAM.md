@@ -12,8 +12,8 @@ Licence: GPL-3.0, as HeliBoard.
 - `gigaam/GigaamDictation.kt`: recording and transcription, taken from the GigaAM keyboard.
   `com/servideus/gigaamime/...`: `AudioCapture` and the JNI bridge, kept in their package so the
   JNI names of `libgigaam_core.so` match.
-- `src/main/jniLibs/arm64-v8a`: prebuilt `libgigaam_core.so` and `libonnxruntime.so` (ONNX Runtime
-  1.22.0) from gigaam-android-ime commit 1cc62f3.
+- `src/main/jniLibs/arm64-v8a`: prebuilt `libgigaam_core.so` and `libonnxruntime.so`. The core is from
+  gigaam-android-ime commit 1cc62f3; ONNX Runtime is 1.32.0 from its Maven AAR.
 - `LatinIME`: the voice key toggles GigaAM instead of switching to another voice keyboard; the text
   goes in through `onTextInput`, like emoji search. A half-typed word is committed as typed first
   (no autocorrect), and the text ends in a phantom space like a picked suggestion: a word typed next
@@ -125,3 +125,14 @@ Not tested: a large system font, the download from the wizard itself.
 Release 1.0.2 (`heliboard-gigaam.apk`, SHA-256 `4ba1f461b8758e85ca8b35c8ba7ec2c7e6969233638ef1d186993b8540dfe3be`,
 same certificate, v2 and v3, aligned) installed over 1.0.1: the keyboard stayed the default one and the
 microphone permission stayed. Dictation on 1.0.2 itself was not tried; its code did not change.
+
+## 2026-11-27: ONNX Runtime 1.32.0
+
+`libonnxruntime.so` replaced with the one from the `onnxruntime-android:1.32.0` AAR (36 MB, was 18 MB;
+the debug APK is now 41 MB). Reason: on the Infinix X6833B the encoder ran 7 to 13 % faster on the
+eval clips of gigaam-android-ime, with the same text word for word (details in its
+`docs/verification.md`). `libgigaam_core.so` did not change.
+
+Debug build on the Infinix X6833B: the TTS phrase from the PC speakers appeared in a Chrome textarea
+word for word 1.1 s after the second mic press (`postStopMs=949`), no crash in logcat. The release
+keyboard was then restored as the default and the debug one disabled. Release 1.0.3 (versionCode 4201004) was built unsigned: 36 MB, was 28 MB. Not tested: the release build on a phone.
