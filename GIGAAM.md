@@ -136,3 +136,8 @@ eval clips of gigaam-android-ime, with the same text word for word (details in i
 Debug build on the Infinix X6833B: the TTS phrase from the PC speakers appeared in a Chrome textarea
 word for word 1.1 s after the second mic press (`postStopMs=949`), no crash in logcat. The release
 keyboard was then restored as the default and the debug one disabled. Release 1.0.3 (versionCode 4201004) was built unsigned: 36 MB, was 28 MB. Not tested: the release build on a phone.
+
+Release 1.0.3 (`heliboard-gigaam.apk`, SHA-256 `7c7fb528779af2938a829dd4bb42b359df2019335b6178c4f4bbb6e756ae62aa`,
+same certificate, v2 and v3, aligned) installed over 1.0.2 on the phone: it stayed the default keyboard
+with the model and the microphone permission. Dictation on the release itself typed the TTS phrase
+word for word 1.1 s after stop (`postStopMs=901`), no crash in logcat.
