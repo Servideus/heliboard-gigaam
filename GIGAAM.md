@@ -211,3 +211,9 @@ before closing punctuation (`. , ? ! : ; … » % °`).
 Debug build on the Infinix X6833B (TTS from the PC speakers): «Билет стоит $50, а обед — 20 €.» and
 «Москва — столица России. Утро — лучшее время для работы.»; release 1.0.4 gave «стоит$50»,
 «обед— 20€», «Москва— столица» for the same phrases.
+
+Release 1.0.5 (versionCode 4201006; `heliboard-gigaam.apk`, 35.7 MB, SHA-256
+`8330c517d773759f79e1ba27159acf289815c0a4e61b8a4bb2025a00cecd5bf5`, same certificate, v2 and v3,
+aligned) installed over 1.0.4 on the phone: it stayed the default keyboard. Dictation on the release
+typed «Билет стоит $50, а обед — 20 €.» and «Москва — столица России. Утро — лучшее время для
+работы.» No crash in logcat.
