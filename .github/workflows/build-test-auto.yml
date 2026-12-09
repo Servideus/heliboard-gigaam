@@ -2,7 +2,16 @@ name: Test build
 # builds only for a single abi and does not produce an APK
 
 on:
-# disabled on push: when I push to non-main, I do a PR anyway
+  # HeliBoard GigaAM: commits go straight to the gigaam branch without PRs, so test those pushes.
+  push:
+    branches: [ gigaam ]
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/build-test-auto.yml'
+# upstream: disabled on push: when I push to non-main, I do a PR anyway
 #  push:
     # don't run on main. I noticed I often don't push commits to avoid unnecessary workflow runs
 #    branches-ignore: [ main ]
@@ -24,7 +33,8 @@ jobs:
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
+          # Robolectric needs Java 21 for Android SDK 36 ("Failed to create a Robolectric sandbox" on 17).
+          java-version: '21'
           distribution: 'temurin'
 
       - uses: gradle/actions/setup-gradle@v3
