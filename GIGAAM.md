@@ -164,3 +164,8 @@ Not tested: the phone, the CI run itself.
 Upstream: HeliBoard `main` is 67 commits past 4.2, with only 4.3 betas. A trial merge
 (`git merge-tree`) conflicts in 3 files: `app/build.gradle.kts`, `KeyboardSwitcher.java`,
 `InputLogic.java`. Plan: merge after 4.3 is released.
+
+The first CI run (PR #1) failed in two link tests of `XLinkTest` that had never run on this fork.
+`readmeLinks` took file names in the README (`heliboard-gigaam.apk`, `README-HeliBoard.md`) for
+links; it now checks only http(s) links. `layoutsLinks` hit the site of Roccobot's Layout Maker,
+which is gone (404, its repository too); `layouts.md` now points only to its discussion.

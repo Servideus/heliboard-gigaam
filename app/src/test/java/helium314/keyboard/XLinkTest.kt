@@ -38,7 +38,9 @@ class XLinkTest { // Without the X, SubtypeTests fail with ClassCastException. W
         val linkRegex = "(?:https?:\\/\\/.)?(?:www\\.)?[-a-zA-Z0-9@%._\\+~#=]{2,256}\\.[a-z]{2,6}\\b(?:[-a-zA-Z0-9@:%_\\+.~#?&\\/\\/=]*)".toRegex()
         val links = linkRegex.findAll(file.readText())
         links.forEach {
-            if (it.value.contains("heli", true))
+            // HeliBoard GigaAM: the README names files (heliboard-gigaam.apk, README-HeliBoard.md);
+            // they match the pattern, but are not web links.
+            if (it.value.contains("heli", true) && it.value.startsWith("http"))
                 checkLink(it.value.trim('.'))
         }
     }
