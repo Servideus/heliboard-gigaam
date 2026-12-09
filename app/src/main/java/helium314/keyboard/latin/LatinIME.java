@@ -9,6 +9,8 @@ package helium314.keyboard.latin;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -1470,7 +1472,11 @@ public class LatinIME extends InputMethodService implements
         public void onDictationText(@NonNull String text) {
             final InputConnection ic = getCurrentInputConnection();
             if (ic == null || !java.util.Objects.equals(mStoppedInField, currentFieldKey())) {
-                Log.w(TAG, "GigaAM text dropped: the field changed after stop");
+                // Not typed into another field, and not lost either: the clipboard keeps it for pasting.
+                ((ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE))
+                        .setPrimaryClip(ClipData.newPlainText("GigaAM", text));
+                Toast.makeText(LatinIME.this, R.string.gigaam_text_copied, Toast.LENGTH_LONG).show();
+                Log.w(TAG, "GigaAM text copied to the clipboard: the field changed after stop");
                 return;
             }
             // A half-typed word stays as typed; otherwise onTextInput would autocorrect it.
@@ -1498,6 +1504,7 @@ public class LatinIME extends InputMethodService implements
                 case NATIVE_UNAVAILABLE: message = R.string.gigaam_native_unavailable; break;
                 case CAPTURE_FAILED: message = R.string.gigaam_capture_failed; break;
                 case TRANSCRIBE_FAILED: message = R.string.gigaam_transcribe_failed; break;
+                case END_FAILED: message = R.string.gigaam_end_failed; break;
                 default: message = R.string.gigaam_empty_audio; break;
             }
             Log.w(TAG, "GigaAM " + problem + ": " + detail);

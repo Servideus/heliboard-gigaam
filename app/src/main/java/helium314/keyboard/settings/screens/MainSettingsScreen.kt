@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
+import android.content.Intent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -16,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import helium314.keyboard.gigaam.ModelDownloadActivity
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.SubtypeLocaleUtils.displayName
@@ -103,6 +105,14 @@ fun MainSettingsScreen(
                     onClick = onClickDictionaries,
                     icon = R.drawable.ic_dictionary
                 ) { NextScreenIcon() }
+                // HeliBoard GigaAM: the only way back to the model window once the model is installed.
+                val ctx = LocalContext.current
+                Preference(
+                    name = stringResource(R.string.gigaam_settings_model),
+                    description = stringResource(R.string.gigaam_settings_model_summary),
+                    onClick = { ctx.startActivity(Intent(ctx, ModelDownloadActivity::class.java)) },
+                    icon = R.drawable.sym_keyboard_voice_lxx
+                )
                 Preference(
                     name = stringResource(R.string.settings_screen_advanced),
                     onClick = onClickAdvanced,

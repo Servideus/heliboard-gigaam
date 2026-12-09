@@ -79,7 +79,8 @@ retry, a download over mobile data (DownloadManager allows it by default), finis
 completed while the screen was closed (the files are checked and moved in only while it is open).
 Once the model is installed, nothing reopens the download screen or deletes the model.
 
-Before publishing: notices for ONNX Runtime and the GigaAM model are missing.
+Before publishing: notices for ONNX Runtime and the GigaAM model are missing. (Added before 1.0.0, in
+`third_party/`.)
 
 ## Verification: 2026-11-21, release 1.0.0
 
@@ -141,3 +142,25 @@ Release 1.0.3 (`heliboard-gigaam.apk`, SHA-256 `7c7fb528779af2938a829dd4bb42b359
 same certificate, v2 and v3, aligned) installed over 1.0.2 on the phone: it stayed the default keyboard
 with the model and the microphone permission. Dictation on the release itself typed the TTS phrase
 word for word 1.1 s after stop (`postStopMs=901`), no crash in logcat.
+
+## 2026-12-10: review fixes (branch `fix/review-2026-12`)
+
+- If the end of a recording fails to transcribe, the pieces transcribed during the recording are
+  still typed, with the toast «GigaAM: конец записи не распознан». Before, the whole text was lost.
+- If the text field changed before the text was ready, the text goes to the clipboard with a toast.
+  Before, it was dropped without a word.
+- Closing the keyboard during transcription (`release()`) no longer reports a transcription error,
+  and the dictation state returns to idle.
+- The model window has a «Удалить» button with a confirmation. Settings got the row «Модель для
+  диктовки», which opens that window.
+- CI: `build-test-auto.yml` also runs on pushes to `gigaam` and uses Java 21 (Robolectric needs it
+  for SDK 36). `gradle.properties` sets `android.onlyEnableUnitTestForTheTestedBuildType=false`:
+  under AGP 9 the CI task `testRunTestsUnitTest` does not exist without it.
+
+Checked on the PC: the debug APK builds (`HeliBoard-GigaAM-1.0.3-debug.apk`, 41 MB), and the new
+`GigaamDictationTest` passes 5 of 5. The Robolectric unit tests did not run: this PC has only Java 17.
+Not tested: the phone, the CI run itself.
+
+Upstream: HeliBoard `main` is 67 commits past 4.2, with only 4.3 betas. A trial merge
+(`git merge-tree`) conflicts in 3 files: `app/build.gradle.kts`, `KeyboardSwitcher.java`,
+`InputLogic.java`. Plan: merge after 4.3 is released.

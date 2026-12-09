@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.util.Log
 import com.servideus.gigaamime.audio.AudioCapture
 import com.servideus.gigaamime.nativebridge.GigaamNativeBridge
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -36,7 +37,11 @@ class GigaamDictation(private val context: Context, private val listener: Listen
     }
 
     enum class State { IDLE, RECORDING, TRANSCRIBING }
-    enum class Problem { NO_PERMISSION, NO_MODEL, NATIVE_UNAVAILABLE, CAPTURE_FAILED, TRANSCRIBE_FAILED, EMPTY_AUDIO }
+    /** END_FAILED: the text recognized before the end was typed, the end of the recording was not. */
+    enum class Problem { NO_PERMISSION, NO_MODEL, NATIVE_UNAVAILABLE, CAPTURE_FAILED, TRANSCRIBE_FAILED, END_FAILED, EMPTY_AUDIO }
+
+    /** Recognized text; [error] is set when (the end of) the recording could not be transcribed. */
+    internal data class Transcript(val text: String, val error: String? = null)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val nativeCallMutex = Mutex()
@@ -80,6 +85,8 @@ class GigaamDictation(private val context: Context, private val listener: Listen
         audioCapture?.stop()
         audioCapture = null
         scope.cancel()
+        // The mic key's look outlives this keyboard instance: a cancelled transcription must not leave it faded.
+        state = State.IDLE
         if (GigaamNativeBridge.isAvailable()) {
             Thread { runCatching { GigaamNativeBridge.unload() } }.apply { isDaemon = true; start() }
         }
@@ -114,15 +121,20 @@ class GigaamDictation(private val context: Context, private val listener: Listen
         state = State.TRANSCRIBING
         val stopAt = SystemClock.elapsedRealtime()
         scope.launch {
-            val result = runCatching { transcribe(capture, pieces) }
+            val (text, error) = try {
+                transcribe(capture, pieces)
+            } catch (e: CancellationException) {
+                throw e // the keyboard is closing: release() has reset the state, no message
+            } catch (e: Throwable) {
+                Transcript("", e.message ?: e.javaClass.simpleName)
+            }
             state = State.IDLE
-            val text = result.getOrElse { "${GigaamNativeBridge.TRANSCRIBE_ERROR_PREFIX} ${it.message}" }
+            if (text.isNotBlank()) listener.onDictationText(text)
             when {
-                text.startsWith(GigaamNativeBridge.TRANSCRIBE_ERROR_PREFIX) -> listener.onDictationProblem(
-                    Problem.TRANSCRIBE_FAILED, text.removePrefix(GigaamNativeBridge.TRANSCRIBE_ERROR_PREFIX).trim(),
+                error != null -> listener.onDictationProblem(
+                    if (text.isBlank()) Problem.TRANSCRIBE_FAILED else Problem.END_FAILED, error,
                 )
                 text.isBlank() -> listener.onDictationProblem(Problem.EMPTY_AUDIO)
-                else -> listener.onDictationText(text)
             }
             Log.i(TAG, "TranscribeTiming: postStopMs=${SystemClock.elapsedRealtime() - stopAt}")
             scheduleUnload()
@@ -146,7 +158,8 @@ class GigaamDictation(private val context: Context, private val listener: Listen
 
     /**
      * While [capture] is the active recording, transcribes each piece as soon as its end is
-     * settled. Stops at the first failure; the whole recording is then transcribed after stop.
+     * settled. Stops at the first failure; the audio after the last recognized piece is then
+     * transcribed after stop.
      */
     private suspend fun transcribeWhileRecording(capture: AudioCapture, pieces: LivePieces) {
         while (audioCapture === capture) {
@@ -162,42 +175,22 @@ class GigaamDictation(private val context: Context, private val listener: Listen
                     }
                 }
             }
-            val (end, text) = result.getOrElse { pieces.failed = true; return } ?: continue
-            if (text.startsWith(GigaamNativeBridge.TRANSCRIBE_ERROR_PREFIX)) {
-                pieces.failed = true
-                return
-            }
+            val (end, text) = result.getOrElse { return } ?: continue
+            if (text.startsWith(GigaamNativeBridge.TRANSCRIBE_ERROR_PREFIX)) return
             if (text.isNotBlank()) pieces.texts += text
             pieces.samples += end
         }
     }
 
-    /** Returns recognized text, an error-prefixed message, or "" for no audio. */
-    private suspend fun transcribe(capture: AudioCapture, pieces: LivePieces?): String {
+    /** Pieces recognized while recording stay; only the audio after them is transcribed now. */
+    private suspend fun transcribe(capture: AudioCapture, pieces: LivePieces?): Transcript {
         val pcm16 = withContext(Dispatchers.IO) { capture.stop() }
         pieces?.job?.cancelAndJoin()
-        if (pcm16.isEmpty()) return ""
-        val done = pieces?.takeUnless { it.failed }
-        val rest = pcm16.copyOfRange(done?.samples ?: 0, pcm16.size)
+        if (pcm16.isEmpty()) return Transcript("")
+        val rest = pcm16.copyOfRange(pieces?.samples ?: 0, pcm16.size)
         val restText = if (rest.isEmpty()) "" else runNativeCall { transcribeNative(rest, capture.sampleRate) }
-        if (restText.startsWith(GigaamNativeBridge.TRANSCRIBE_ERROR_PREFIX)) return restText
-        return joinPieces(done?.texts.orEmpty() + restText)
+        return combine(pieces?.texts.orEmpty(), restText)
     }
-
-    /**
-     * Joins texts of consecutive pieces by the rule of `join_pieces` in gigaam.rs: after a piece
-     * that ends without . ! ? or …, the next piece's capital (not an acronym's) becomes lowercase.
-     */
-    private fun joinPieces(texts: List<String>): String =
-        texts.map { it.trim() }.filter { it.isNotEmpty() }.fold("") { joined, piece ->
-            val continuesSentence = joined.isNotEmpty() && joined.last() !in ".!?…"
-            when {
-                joined.isEmpty() -> piece
-                continuesSentence && piece[0].isUpperCase() && piece.getOrNull(1)?.isUpperCase() != true ->
-                    "$joined ${piece[0].lowercaseChar()}${piece.substring(1)}"
-                else -> "$joined $piece"
-            }
-        }
 
     /** Blocking; call only inside [runNativeCall]. */
     private fun transcribeNative(pcm16: ShortArray, sampleRate: Int): String =
@@ -211,11 +204,33 @@ class GigaamDictation(private val context: Context, private val listener: Listen
     private class LivePieces {
         val texts = mutableListOf<String>()
         var samples = 0
-        var failed = false
         var job: Job? = null
     }
 
     companion object {
+        /** Texts of the pieces recognized while recording, then the rest; a failed rest keeps the pieces. */
+        internal fun combine(doneTexts: List<String>, restText: String): Transcript =
+            if (restText.startsWith(GigaamNativeBridge.TRANSCRIBE_ERROR_PREFIX)) {
+                Transcript(joinPieces(doneTexts), restText.removePrefix(GigaamNativeBridge.TRANSCRIBE_ERROR_PREFIX).trim())
+            } else {
+                Transcript(joinPieces(doneTexts + restText))
+            }
+
+        /**
+         * Joins texts of consecutive pieces by the rule of `join_pieces` in gigaam.rs: after a piece
+         * that ends without . ! ? or …, the next piece's capital (not an acronym's) becomes lowercase.
+         */
+        private fun joinPieces(texts: List<String>): String =
+            texts.map { it.trim() }.filter { it.isNotEmpty() }.fold("") { joined, piece ->
+                val continuesSentence = joined.isNotEmpty() && joined.last() !in ".!?…"
+                when {
+                    joined.isEmpty() -> piece
+                    continuesSentence && piece[0].isUpperCase() && piece.getOrNull(1)?.isUpperCase() != true ->
+                        "$joined ${piece[0].lowercaseChar()}${piece.substring(1)}"
+                    else -> "$joined $piece"
+                }
+            }
+
         private const val TAG = "GigaamDictation"
         private const val LIVE_CHECK_INTERVAL_MS = 1_000L
         private const val UNLOAD_AFTER_IDLE_MS = 60_000L
