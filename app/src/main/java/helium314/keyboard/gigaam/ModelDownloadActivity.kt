@@ -2,6 +2,7 @@
 package helium314.keyboard.gigaam
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.os.Bundle
 import android.text.format.Formatter
 import android.view.Gravity
@@ -24,8 +25,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * Downloads the GigaAM model. Opens when the mic key is pressed without a model. The download runs
- * in the system DownloadManager, so it goes on after this screen closes; reopening shows progress.
+ * Downloads or deletes the GigaAM model. Opens from the mic key when the model is missing, and from
+ * the settings. The download runs in the system DownloadManager, so it goes on after this screen
+ * closes; reopening shows progress.
  */
 class ModelDownloadActivity : Activity() {
     private val model = GigaamModel.INT8
@@ -89,7 +91,8 @@ class ModelDownloadActivity : Activity() {
         val size = Formatter.formatShortFileSize(this, model.totalBytes)
         val download: Pair<Int, () -> Unit> = R.string.gigaam_download to { start() }
         if (repository.isModelDownloaded(model)) {
-            show(getString(R.string.gigaam_model_ready), null, R.string.gigaam_done to { finish() })
+            show(getString(R.string.gigaam_model_ready), null, R.string.gigaam_done to { finish() },
+                R.string.gigaam_delete to { confirmDelete(size) })
             return
         }
         when (val state = repository.downloadState(model)) {
@@ -140,6 +143,16 @@ class ModelDownloadActivity : Activity() {
                 getString(R.string.gigaam_download_error, error.message ?: error.javaClass.simpleName)
             }
         }
+    }
+
+    private fun confirmDelete(size: String) {
+        AlertDialog.Builder(this)
+            .setMessage(getString(R.string.gigaam_delete_confirm, size))
+            .setPositiveButton(R.string.gigaam_delete) { _, _ ->
+                runBusy(getString(R.string.gigaam_deleting)) { repository.deleteModel(model) }
+            }
+            .setNegativeButton(R.string.gigaam_cancel, null)
+            .show()
     }
 
     private fun finalizeDownload() = runBusy(getString(R.string.gigaam_download_checking)) {

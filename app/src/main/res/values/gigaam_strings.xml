@@ -5,7 +5,9 @@
     <string name="gigaam_native_unavailable" translatable="false">GigaAM: ядро распознавания не загрузилось</string>
     <string name="gigaam_capture_failed" translatable="false">GigaAM: микрофон не включился</string>
     <string name="gigaam_transcribe_failed" translatable="false">GigaAM: ошибка распознавания</string>
+    <string name="gigaam_end_failed" translatable="false">GigaAM: конец записи не распознан</string>
     <string name="gigaam_empty_audio" translatable="false">GigaAM: речь не распознана</string>
+    <string name="gigaam_text_copied" translatable="false">GigaAM: поле сменилось, текст скопирован в буфер обмена</string>
 
     <string name="gigaam_download_title" translatable="false">Модель GigaAM</string>
     <string name="gigaam_model_needed" translatable="false">Для диктовки нужна модель GigaAM (%1$s). Она скачивается один раз и дальше работает без интернета. По мобильной сети трафик может быть платным.</string>
@@ -21,6 +23,11 @@
     <string name="gigaam_model_ready" translatable="false">Модель скачана. Нажмите микрофон и говорите.</string>
     <string name="gigaam_cancel" translatable="false">Отменить</string>
     <string name="gigaam_done" translatable="false">Готово</string>
+    <string name="gigaam_delete" translatable="false">Удалить</string>
+    <string name="gigaam_delete_confirm" translatable="false">Удалить модель? Для диктовки её придётся скачать снова (%1$s).</string>
+    <string name="gigaam_deleting" translatable="false">Удаляем модель…</string>
     <string name="gigaam_setup_download" translatable="false">Скачать модель для диктовки</string>
+    <string name="gigaam_settings_model" translatable="false">Модель для диктовки</string>
+    <string name="gigaam_settings_model_summary" translatable="false">Скачать или удалить модель GigaAM</string>
     <string name="gigaam_mic_denied" translatable="false">Для диктовки разрешите доступ к микрофону: Разрешения → Микрофон</string>
 </resources>
