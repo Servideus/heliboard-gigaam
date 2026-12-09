@@ -26,11 +26,15 @@ import android.os.Message;
 import android.os.Process;
 import android.util.PrintWriterPrinter;
 import android.util.Printer;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.inputmethod.CompletionInfo;
 import android.view.inputmethod.InputConnection;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InlineSuggestion;
@@ -151,6 +155,9 @@ public class LatinIME extends InputMethodService implements
     private SuggestionStripView mSuggestionStripView;
     // GigaAM: on-device dictation on the mic key
     private GigaamDictation mGigaamDictation;
+    // GigaAM: counts input starts. Fields of one web page share packageName and fieldId,
+    // but Chrome restarts input on every field switch, so a new start means another field.
+    private int mInputStarts;
 
     private RichInputMethodManager mRichImm;
     final KeyboardSwitcher mKeyboardSwitcher;
@@ -804,6 +811,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onStartInput(final EditorInfo editorInfo, final boolean restarting) {
+        mInputStarts++;
         mHandler.onStartInput(editorInfo, restarting);
     }
 
@@ -1454,28 +1462,23 @@ public class LatinIME extends InputMethodService implements
 
     /** GigaAM: shows the dictation state on the mic key and types the result like pasted text. */
     private final class GigaamDictationListener implements GigaamDictation.Listener {
-        /** The field the recording stopped in; text for it must not land in another field. */
-        private String mStoppedInField;
+        /** The input start the recording stopped in; text for it must not land in another field. */
+        private int mStoppedInInput;
 
         @Override
         public void onDictationState(@NonNull GigaamDictation.State state) {
-            if (state == GigaamDictation.State.TRANSCRIBING) mStoppedInField = currentFieldKey();
+            if (state == GigaamDictation.State.TRANSCRIBING) mStoppedInInput = mInputStarts;
             if (mSuggestionStripView != null) mSuggestionStripView.setDictationState(state);
-        }
-
-        private String currentFieldKey() {
-            final EditorInfo info = getCurrentInputEditorInfo();
-            return info == null ? null : info.packageName + "#" + info.fieldId;
         }
 
         @Override
         public void onDictationText(@NonNull String text) {
             final InputConnection ic = getCurrentInputConnection();
-            if (ic == null || !java.util.Objects.equals(mStoppedInField, currentFieldKey())) {
+            if (ic == null || mStoppedInInput != mInputStarts) {
                 // Not typed into another field, and not lost either: the clipboard keeps it for pasting.
                 ((ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE))
                         .setPrimaryClip(ClipData.newPlainText("GigaAM", text));
-                Toast.makeText(LatinIME.this, R.string.gigaam_text_copied, Toast.LENGTH_LONG).show();
+                showGigaamNote(R.string.gigaam_text_copied, true);
                 Log.w(TAG, "GigaAM text copied to the clipboard: the field changed after stop");
                 return;
             }
@@ -1508,8 +1511,34 @@ public class LatinIME extends InputMethodService implements
                 default: message = R.string.gigaam_empty_audio; break;
             }
             Log.w(TAG, "GigaAM " + problem + ": " + detail);
-            Toast.makeText(LatinIME.this, message, Toast.LENGTH_SHORT).show();
+            showGigaamNote(message, false);
         }
+    }
+
+    /**
+     * GigaAM: shows a note in the suggestion strip. Android 16 hid this keyboard's toasts
+     * ("Suppressing toast ... by user request"), likely because it has no notification permission.
+     * With offerPaste the clipboard suggestion comes first: it shows the copied text and pastes it.
+     */
+    private void showGigaamNote(final int messageId, final boolean offerPaste) {
+        if (!hasSuggestionStripView() || !isInputViewShown()) {
+            Toast.makeText(this, messageId, Toast.LENGTH_LONG).show();
+            return;
+        }
+        // Typed text posts a strip update; it would clear the note at once (END_FAILED).
+        mHandler.cancelUpdateSuggestionStrip();
+        mSuggestionStripView.setToolbarVisibility(false);
+        if (offerPaste && tryShowClipboardSuggestion()) return;
+        final TextView note = new TextView(this);
+        note.setText(messageId);
+        note.setTextColor(mSettings.getCurrent().mColors.get(ColorType.KEY_TEXT));
+        note.setGravity(Gravity.CENTER_VERTICAL);
+        note.setMaxLines(2);
+        final int padding = (int) (12 * getResources().getDisplayMetrics().density);
+        note.setPadding(padding, 0, padding, 0);
+        note.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        mSuggestionStripView.setExternalSuggestionView(note, true);
     }
 
     public void onTextInput(@Nullable String rawText) {

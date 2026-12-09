@@ -146,9 +146,18 @@ word for word 1.1 s after stop (`postStopMs=901`), no crash in logcat.
 ## 2026-12-10: review fixes (branch `fix/review-2026-12`)
 
 - If the end of a recording fails to transcribe, the pieces transcribed during the recording are
-  still typed, with the toast «GigaAM: конец записи не распознан». Before, the whole text was lost.
-- If the text field changed before the text was ready, the text goes to the clipboard with a toast.
-  Before, it was dropped without a word.
+  still typed, with the note «GigaAM: конец записи не распознан». Before, the whole text was lost.
+- If the text field changed before the text was ready, the text goes to the clipboard. The
+  suggestion strip then shows HeliBoard's clipboard suggestion (the text; a tap pastes it), or the
+  note «поле сменилось, текст скопирован в буфер обмена» when that suggestion is off.
+  Before, the text was dropped without a word.
+- Dictation messages are notes in the suggestion strip, not toasts. On Android 16 the system hid
+  the keyboard's toasts (`Suppressing toast ... by user request`), likely because the app has no
+  notification permission. A toast is left only for the case when the keyboard is hidden. A note
+  cancels the pending strip update: after typed text (END_FAILED) that update would clear it.
+- "Another field" means a new input start (`onStartInput`) after stop. The first version compared
+  `packageName#fieldId`, but Chrome gives every web field `fieldId=-1`, so the text went into the
+  next field of the same page. Chrome restarts input on each field switch, so the count sees it.
 - Closing the keyboard during transcription (`release()`) no longer reports a transcription error,
   and the dictation state returns to idle.
 - The model window has a «Удалить» button with a confirmation. Settings got the row «Модель для
@@ -160,6 +169,15 @@ word for word 1.1 s after stop (`postStopMs=901`), no crash in logcat.
 Checked on the PC: the debug APK builds (`HeliBoard-GigaAM-1.0.3-debug.apk`, 41 MB), and the new
 `GigaamDictationTest` passes 5 of 5. The Robolectric unit tests did not run: this PC has only Java 17.
 Not tested: the phone, the CI run itself.
+
+Checked on BlueStacks (Android 16, arm64 code by translation; TTS from the PC speakers), debug build:
+the settings row, model download, «Удалить» with «Отменить» and with the real delete, the mic key
+without a model (opens the model window). Dictation in one field types the text; a switch to the
+next field of the same page or to Chrome's address bar after stop leaves the field empty and
+shows the clipboard suggestion or the note; a tap on the suggestion pastes the text; silence shows
+«GigaAM: речь не распознана» in the strip. END_FAILED was checked with a temporary build that
+reported it after every text: the text was typed and the note stayed until the next key press.
+Not tested: a real END_FAILED, a native app field, the phone.
 
 Upstream: HeliBoard `main` is 67 commits past 4.2, with only 4.3 betas. A trial merge
 (`git merge-tree`) conflicts in 3 files: `app/build.gradle.kts`, `KeyboardSwitcher.java`,
