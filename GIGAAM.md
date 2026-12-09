@@ -13,7 +13,7 @@ Licence: GPL-3.0, as HeliBoard.
   `com/servideus/gigaamime/...`: `AudioCapture` and the JNI bridge, kept in their package so the
   JNI names of `libgigaam_core.so` match.
 - `src/main/jniLibs/arm64-v8a`: prebuilt `libgigaam_core.so` and `libonnxruntime.so`. The core is from
-  gigaam-android-ime commit 1cc62f3; ONNX Runtime is 1.32.0 from its Maven AAR.
+  gigaam-android-ime commit 8534962 (PR #4 there); ONNX Runtime is 1.32.0 from its Maven AAR.
 - `LatinIME`: the voice key toggles GigaAM instead of switching to another voice keyboard; the text
   goes in through `onTextInput`, like emoji search. A half-typed word is committed as typed first
   (no autocorrect), and the text ends in a phantom space like a picked suggestion: a word typed next
@@ -199,3 +199,15 @@ aligned) installed over 1.0.3 on the phone: it stayed the default keyboard with 
 microphone permission. Dictation on the release typed the TTS phrase word for word 1.2 s after stop
 (`postStopMs=1227`); a switch to the next field after stop left it empty and showed the clipboard
 suggestion. No crash in logcat.
+
+## 2026-12-10: spaces before signs (branch `fix/space-before-symbols`)
+
+Dictation lost the space before some signs: «стоит$50», «обед— 20€», «Москва— столица». The cause
+was the core's decoder (gigaam-android-ime `gigaam.rs`): it dropped every space before a non-word
+character, though the model marks these spaces itself (`▁—`, `▁«`, `▁₽`, a lone `▁` before `$`).
+`libgigaam_core.so` is now built from gigaam-android-ime commit 8534962, which drops a space only
+before closing punctuation (`. , ? ! : ; … » % °`).
+
+Debug build on the Infinix X6833B (TTS from the PC speakers): «Билет стоит $50, а обед — 20 €.» and
+«Москва — столица России. Утро — лучшее время для работы.»; release 1.0.4 gave «стоит$50»,
+«обед— 20€», «Москва— столица» for the same phrases.
