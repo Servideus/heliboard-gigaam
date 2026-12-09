@@ -177,7 +177,12 @@ next field of the same page or to Chrome's address bar after stop leaves the fie
 shows the clipboard suggestion or the note; a tap on the suggestion pastes the text; silence shows
 «GigaAM: речь не распознана» in the strip. END_FAILED was checked with a temporary build that
 reported it after every text: the text was typed and the note stayed until the next key press.
-Not tested: a real END_FAILED, a native app field, the phone.
+
+Checked on the phone (Infinix X6833B, Android 14; TTS from the PC speakers), debug build
+`950a6b04`: dictation in one Chrome field types the text (1.4 s after stop); a switch to the next
+field after stop leaves it empty and shows the clipboard suggestion, and a tap pastes the text;
+silence shows «GigaAM: речь не распознана»; a word dictated into the native settings search field
+is typed there, nothing goes to the clipboard. Not tested: a real END_FAILED.
 
 Upstream: HeliBoard `main` is 67 commits past 4.2, with only 4.3 betas. A trial merge
 (`git merge-tree`) conflicts in 3 files: `app/build.gradle.kts`, `KeyboardSwitcher.java`,
