@@ -192,3 +192,10 @@ The first CI run (PR #1) failed in two link tests of `XLinkTest` that had never 
 `readmeLinks` took file names in the README (`heliboard-gigaam.apk`, `README-HeliBoard.md`) for
 links; it now checks only http(s) links. `layoutsLinks` hit the site of Roccobot's Layout Maker,
 which is gone (404, its repository too); `layouts.md` now points only to its discussion.
+
+Release 1.0.4 (versionCode 4201005, merge of PR #1; `heliboard-gigaam.apk`, 35.7 MB, SHA-256
+`c5e7a2b7263ee4dc366c7d96b17d326b423831592cf62c270bec5a64ac41b07b`, same certificate, v2 and v3,
+aligned) installed over 1.0.3 on the phone: it stayed the default keyboard with the model and the
+microphone permission. Dictation on the release typed the TTS phrase word for word 1.2 s after stop
+(`postStopMs=1227`); a switch to the next field after stop left it empty and showed the clipboard
+suggestion. No crash in logcat.
