@@ -237,4 +237,12 @@ Speed and memory next to v3 are in `docs/verification.md` of gigaam-android-ime.
 The user then dictated with their own voice on the same build and reported every word correct. The log has two
 dictations (`postStopMs` 710 and 1546) and no crash; the texts were not read from the phone.
 
-Not tested: the in-app download of v4, deletion of the v3 folder after it, the release build.
+In-app download, same build, with only the v3 folder in the app: the mic key opened the model window (253 MB),
+the download over home Wi-Fi and the check took under 30 s, all four files match the SHA-256 in `ModelSpec.kt`,
+and the v3 folder was gone. The first dictation after it typed «Билет стоит 200 рублей встреча 12 октября в
+15:30.» instead of «2500 рублей, встреча». The cause is unknown (room noise or lost audio are both possible).
+It did not come back: the same phrase was right in 13 later dictations, 6 of them right after the encoder file
+was rewritten and the process restarted. Four more results could not be read and two attempts gave no text; the
+script tapped the mic without waiting for the keyboard, and with the wait 6 of 6 gave text.
+
+Not tested: the release build; a v4 download cut off by the network.
