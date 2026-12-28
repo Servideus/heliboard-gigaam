@@ -226,4 +226,12 @@ once it is installed, the v3 folder is deleted. `GigaamDictation` takes the mode
 `ModelSpec.kt` instead of its own copy.
 
 Checked on the PC: the debug APK builds, `GigaamDictationTest` passes, the four download addresses answer
-with the expected sizes. Not tested: the phone (download, dictation, speed, memory, deletion of the v3 folder).
+with the expected sizes.
+
+Checked on the phone (Infinix X6833B, Android 14; TTS from the PC speakers), debug build `57687a73` installed
+over 1.0.4, model copied with adb: two dictations in one Chrome field typed «Привет. Сегодня хорошая погода, и я
+проверяю голосовой ввод. Билет стоит 2500 рублей, встреча 12 октября в 15:30.» (`postStopMs` 902 and 907). PSS
+170 MB before, 503 and 517 MB after the dictations, 227 MB after the model was unloaded. No crash in logcat.
+Speed and memory next to v3 are in `docs/verification.md` of gigaam-android-ime.
+
+Not tested: the in-app download of v4, deletion of the v3 folder after it, real voices, the release build.
