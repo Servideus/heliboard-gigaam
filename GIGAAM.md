@@ -234,4 +234,7 @@ over 1.0.4, model copied with adb: two dictations in one Chrome field typed «П
 170 MB before, 503 and 517 MB after the dictations, 227 MB after the model was unloaded. No crash in logcat.
 Speed and memory next to v3 are in `docs/verification.md` of gigaam-android-ime.
 
-Not tested: the in-app download of v4, deletion of the v3 folder after it, real voices, the release build.
+The user then dictated with their own voice on the same build and reported every word correct. The log has two
+dictations (`postStopMs` 710 and 1546) and no crash; the texts were not read from the phone.
+
+Not tested: the in-app download of v4, deletion of the v3 folder after it, the release build.
