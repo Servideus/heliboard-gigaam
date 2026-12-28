@@ -245,7 +245,11 @@ It did not come back: the same phrase was right in 13 later dictations, 6 of the
 was rewritten and the process restarted. Four more results could not be read and two attempts gave no text; the
 script tapped the mic without waiting for the keyboard, and with the wait 6 of 6 gave text.
 
-Release 1.0.6 (versionCode 4201007) was built unsigned: 35.7 MB, aligned, v4 id in the dex files,
-`GigaamDictationTest` passes. It is not signed, not installed and not published yet.
+Release 1.0.6 (versionCode 4201007; `heliboard-gigaam.apk`, 35.7 MB, SHA-256
+`0134d31ba1f338abc55e78a8ce024f4c77f42e948e22592835b58bd013cdac97`, same certificate, v2 and v3, aligned)
+installed over 1.0.5 on the phone: keyboard settings and the microphone permission stayed. The mic key opened
+the model window; v4 was in place 31 s after «Скачать». Free space fell by 31 MB, which fits 253 MB added and
+the 226 MB of v3 removed (a release build does not let adb list its folder). Three dictations of two TTS
+phrases came out word for word (`postStopMs` 1038, 771 and 934). No crash in logcat.
 
-Not tested: the release build on a phone; a v4 download cut off by the network.
+Not tested: a v4 download cut off by the network.
