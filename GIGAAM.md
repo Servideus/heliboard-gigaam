@@ -245,4 +245,7 @@ It did not come back: the same phrase was right in 13 later dictations, 6 of the
 was rewritten and the process restarted. Four more results could not be read and two attempts gave no text; the
 script tapped the mic without waiting for the keyboard, and with the wait 6 of 6 gave text.
 
-Not tested: the release build; a v4 download cut off by the network.
+Release 1.0.6 (versionCode 4201007) was built unsigned: 35.7 MB, aligned, v4 id in the dex files,
+`GigaamDictationTest` passes. It is not signed, not installed and not published yet.
+
+Not tested: the release build on a phone; a v4 download cut off by the network.
