@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.os.SystemClock
 import android.util.Log
 import com.servideus.gigaamime.audio.AudioCapture
+import com.servideus.gigaamime.data.GigaamModel
 import com.servideus.gigaamime.nativebridge.GigaamNativeBridge
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -45,7 +46,7 @@ class GigaamDictation(private val context: Context, private val listener: Listen
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val nativeCallMutex = Mutex()
-    // Not in filesDir: Android backup would try to save the 227 MB model. Lazy: the keyboard may
+    // Not in filesDir: Android backup would try to save the 250 MB model. Lazy: the keyboard may
     // start before the first unlock, when this credential-protected folder is not readable yet.
     private val modelsRootDir by lazy { File(context.noBackupFilesDir, "models") }
 
@@ -75,7 +76,7 @@ class GigaamDictation(private val context: Context, private val listener: Listen
     private fun warmup() {
         if (!GigaamNativeBridge.isAvailable() || !isModelPresent()) return
         scope.launch {
-            val result = runCatching { runNativeCall { GigaamNativeBridge.warmup(modelsRootDir.path, MODEL_ID) } }
+            val result = runCatching { runNativeCall { GigaamNativeBridge.warmup(modelsRootDir.path, MODEL.id) } }
             if (result.getOrNull()?.startsWith("ok") != true) Log.w(TAG, "warmup: $result")
         }
     }
@@ -98,7 +99,7 @@ class GigaamDictation(private val context: Context, private val listener: Listen
                 return listener.onDictationProblem(Problem.NO_PERMISSION)
             !GigaamNativeBridge.isAvailable() ->
                 return listener.onDictationProblem(Problem.NATIVE_UNAVAILABLE, GigaamNativeBridge.loadErrorSummary())
-            !isModelPresent() -> return listener.onDictationProblem(Problem.NO_MODEL, File(modelsRootDir, MODEL_ID).path)
+            !isModelPresent() -> return listener.onDictationProblem(Problem.NO_MODEL, File(modelsRootDir, MODEL.id).path)
         }
         val capture = AudioCapture()
         runCatching { capture.start() }.onFailure {
@@ -154,7 +155,7 @@ class GigaamDictation(private val context: Context, private val listener: Listen
         }
     }
 
-    private fun isModelPresent() = MODEL_FILES.all { File(modelsRootDir, "$MODEL_ID/$it").isFile }
+    private fun isModelPresent() = MODEL.artifacts.all { File(modelsRootDir, "${MODEL.id}/${it.fileName}").isFile }
 
     /**
      * While [capture] is the active recording, transcribes each piece as soon as its end is
@@ -194,7 +195,7 @@ class GigaamDictation(private val context: Context, private val listener: Listen
 
     /** Blocking; call only inside [runNativeCall]. */
     private fun transcribeNative(pcm16: ShortArray, sampleRate: Int): String =
-        GigaamNativeBridge.transcribe(modelsRootDir.path, MODEL_ID, pcm16, sampleRate)
+        GigaamNativeBridge.transcribe(modelsRootDir.path, MODEL.id, pcm16, sampleRate)
 
     /** Runs a blocking native call off the main thread, one at a time. */
     private suspend fun <T> runNativeCall(block: () -> T): T = withContext(Dispatchers.Default) {
@@ -234,14 +235,6 @@ class GigaamDictation(private val context: Context, private val listener: Listen
         private const val TAG = "GigaamDictation"
         private const val LIVE_CHECK_INTERVAL_MS = 1_000L
         private const val UNLOAD_AFTER_IDLE_MS = 60_000L
-        /** Folder name under files/models; the native core resolves the same path from it. */
-        const val MODEL_ID = "gigaam-v3-e2e-rnnt-int8"
-        private val MODEL_FILES = listOf(
-            "v3_e2e_rnnt_encoder.int8.onnx",
-            "v3_e2e_rnnt_decoder.int8.onnx",
-            "v3_e2e_rnnt_joint.int8.onnx",
-            "v3_e2e_rnnt_vocab.txt",
-            "v3_e2e_rnnt.yaml",
-        )
+        private val MODEL = GigaamModel.INT8
     }
 }

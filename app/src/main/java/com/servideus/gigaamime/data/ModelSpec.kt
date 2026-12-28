@@ -7,7 +7,9 @@ data class ModelArtifact(
     val sizeBytes: Long,
 )
 
-private const val MODEL_BASE_URL = "https://huggingface.co/istupakov/gigaam-v3-onnx/resolve/main/"
+// Pinned to a commit: the author replaces files on main, and the hashes below would stop matching.
+private const val MODEL_BASE_URL =
+    "https://huggingface.co/istupakov/gigaam-v4-onnx/resolve/8dc5855a691fb7f77081a46bf74c33980647c137/"
 
 private fun hubArtifact(fileName: String, sha256: String, sizeBytes: Long) =
     ModelArtifact(fileName, MODEL_BASE_URL + fileName, sha256, sizeBytes)
@@ -22,33 +24,28 @@ enum class GigaamModel(
     val artifacts: List<ModelArtifact>,
 ) {
     INT8(
-        id = "gigaam-v3-e2e-rnnt-int8",
-        displayName = "GigaAM v3 e2e-RNNT (int8)",
+        id = "gigaam-v4-e2e-rnnt-int8",
+        displayName = "GigaAM v4 e2e-RNNT (int8)",
         artifacts = listOf(
             hubArtifact(
-                fileName = "v3_e2e_rnnt_encoder.int8.onnx",
-                sha256 = "4e0e076a6076cd110277e529b8ac8f32cd5297f7fbebad5341ae8ddb7d00817b",
-                sizeBytes = 224_570_477,
+                fileName = "v4_rnnt_encoder.int8.onnx",
+                sha256 = "2709bd3955d33d3f966e2ede092f957bf629010f48fbc120e3773343d8c7f922",
+                sizeBytes = 249_687_548,
             ),
             hubArtifact(
-                fileName = "v3_e2e_rnnt_decoder.int8.onnx",
-                sha256 = "89014e134865615b91e037157e46e389b1271e6072460efc010ea08e61e23146",
-                sizeBytes = 1_159_170,
+                fileName = "v4_rnnt_e2e_decoder.int8.onnx",
+                sha256 = "8a2c5bda3f593e74edca88a63fc1fc29925a78f37ca31ec4a1183ba6449d6612",
+                sizeBytes = 2_156_695,
             ),
             hubArtifact(
-                fileName = "v3_e2e_rnnt_joint.int8.onnx",
-                sha256 = "ade116563dbf66e503b0994efab6b5861412743e52bf31c39fc3fffa3783d5d1",
-                sizeBytes = 687_791,
+                fileName = "v4_rnnt_e2e_joint.int8.onnx",
+                sha256 = "b8a9206d22d64530a1ec8171f5a346da40da12f7af5d3a02d49c6fd0e4b19d03",
+                sizeBytes = 704_031,
             ),
             hubArtifact(
-                fileName = "v3_e2e_rnnt_vocab.txt",
-                sha256 = "39abae20e692998290c574e606f11a9edef2902a1995463fcff63d1490cf22b7",
-                sizeBytes = 13_354,
-            ),
-            hubArtifact(
-                fileName = "v3_e2e_rnnt.yaml",
-                sha256 = "d23270a1f327e365ebc4554b7ceee69ac12898e21092c18085151516aa58f91b",
-                sizeBytes = 1_041,
+                fileName = "v4_rnnt_e2e_vocab.txt",
+                sha256 = "4af4f59269ff664ea6a55838b12fa0cb5e07bd5e019202b4d38b3fbc9275e923",
+                sizeBytes = 9_982,
             ),
         ),
     );

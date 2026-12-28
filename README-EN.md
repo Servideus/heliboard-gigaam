@@ -2,7 +2,7 @@
 
 # HeliBoard GigaAM
 
-An Android keyboard whose dictation adds punctuation. It is [HeliBoard](https://github.com/HeliBorg/HeliBoard), an open keyboard much like Gboard, where the microphone key transcribes Russian speech with the [GigaAM v3](https://github.com/salute-developers/GigaAM) model on the phone, without the internet.
+An Android keyboard whose dictation adds punctuation. It is [HeliBoard](https://github.com/HeliBorg/HeliBoard), an open keyboard much like Gboard, where the microphone key transcribes Russian speech with the [GigaAM v4](https://github.com/salute-developers/GigaAM) model on the phone, without the internet.
 
 **[Download heliboard-gigaam.apk](https://github.com/Servideus/heliboard-gigaam/releases/latest/download/heliboard-gigaam.apk)** (latest version). Release notes are on the [releases page](https://github.com/Servideus/heliboard-gigaam/releases).
 
@@ -19,8 +19,8 @@ This is an unofficial build based on HeliBoard 4.2 (October 2026). It is not aff
 
 - An arm64 phone. Almost every phone released since 2017 is one.
 - Android 8.0 or newer. Tested on Android 14 (Infinix X6833B).
-- About 500 MB of free space while the model downloads. After that the model takes 226 MB.
-- Internet, once, to download the model (226 MB). Over mobile data, and roaming above all, the carrier may charge for it; Wi-Fi is easier.
+- About 530 MB of free space while the model downloads. After that the model takes 253 MB.
+- Internet, once, to download the model (253 MB). Over mobile data, and roaming above all, the carrier may charge for it; Wi-Fi is easier.
 
 ## Install
 

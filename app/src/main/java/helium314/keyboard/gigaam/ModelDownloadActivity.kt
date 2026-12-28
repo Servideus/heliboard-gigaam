@@ -156,7 +156,11 @@ class ModelDownloadActivity : Activity() {
     }
 
     private fun finalizeDownload() = runBusy(getString(R.string.gigaam_download_checking)) {
-        runCatching { repository.finalizeDownload(model) }.onFailure { error ->
+        runCatching {
+            repository.finalizeDownload(model)
+            // An update from GigaAM v3 leaves its 226 MB behind; free them once the new model is in.
+            if (repository.isModelDownloaded(model)) repository.deleteRetiredModels()
+        }.onFailure { error ->
             message = if (error is CorruptModelFileException) getString(R.string.gigaam_file_corrupt)
             else getString(R.string.gigaam_download_error, error.message ?: error.javaClass.simpleName)
         }

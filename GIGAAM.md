@@ -13,7 +13,7 @@ Licence: GPL-3.0, as HeliBoard.
   `com/servideus/gigaamime/...`: `AudioCapture` and the JNI bridge, kept in their package so the
   JNI names of `libgigaam_core.so` match.
 - `src/main/jniLibs/arm64-v8a`: prebuilt `libgigaam_core.so` and `libonnxruntime.so`. The core is from
-  gigaam-android-ime commit 8534962 (PR #4 there); ONNX Runtime is 1.32.0 from its Maven AAR.
+  gigaam-android-ime commit 3b9a2ce (branch `feat/gigaam-v4` there); ONNX Runtime is 1.32.0 from its Maven AAR.
 - `LatinIME`: the voice key toggles GigaAM instead of switching to another voice keyboard; the text
   goes in through `onTextInput`, like emoji search. A half-typed word is committed as typed first
   (no autocorrect), and the text ends in a phantom space like a picked suggestion: a word typed next
@@ -26,20 +26,20 @@ Licence: GPL-3.0, as HeliBoard.
 
 ## Model
 
-The mic key opens `gigaam/ModelDownloadActivity` when the model is missing. It downloads the five
-files (about 227 MB) from huggingface.co through the system DownloadManager (resumes, waits for the
+The mic key opens `gigaam/ModelDownloadActivity` when the model is missing. It downloads the four
+files (about 253 MB) from huggingface.co through the system DownloadManager (resumes, waits for the
 network, goes on after the screen closes), then checks size and SHA-256 and moves each file in.
 `com/servideus/gigaamime/data/ModelRepository.kt` and `ModelSpec.kt` are copied from
 gigaam-android-ime; only the folder (`noBackupFilesDir`) and the notification string differ.
 The `INTERNET` permission is added for this download only; HeliBoard itself has none.
 
-The model goes to `no_backup/models/gigaam-v3-e2e-rnnt-int8` (kept out of Android backup).
+The model goes to `no_backup/models/gigaam-v4-e2e-rnnt-int8` (kept out of Android backup).
 To skip the download on the debug build, copy the files with adb:
 
 ```
 adb push <model files> /data/local/tmp/gigaam-model/
-adb shell "run-as com.servideus.gigaamboard.debug mkdir -p /data/user/0/com.servideus.gigaamboard.debug/no_backup/models/gigaam-v3-e2e-rnnt-int8"
-adb shell "cat /data/local/tmp/gigaam-model/<file> | run-as com.servideus.gigaamboard.debug sh -c 'cat > /data/user/0/com.servideus.gigaamboard.debug/no_backup/models/gigaam-v3-e2e-rnnt-int8/<file>'"
+adb shell "run-as com.servideus.gigaamboard.debug mkdir -p /data/user/0/com.servideus.gigaamboard.debug/no_backup/models/gigaam-v4-e2e-rnnt-int8"
+adb shell "cat /data/local/tmp/gigaam-model/<file> | run-as com.servideus.gigaamboard.debug sh -c 'cat > /data/user/0/com.servideus.gigaamboard.debug/no_backup/models/gigaam-v4-e2e-rnnt-int8/<file>'"
 ```
 
 ## Build on Windows
@@ -217,3 +217,13 @@ Release 1.0.5 (versionCode 4201006; `heliboard-gigaam.apk`, 35.7 MB, SHA-256
 aligned) installed over 1.0.4 on the phone: it stayed the default keyboard. Dictation on the release
 typed «Билет стоит $50, а обед — 20 €.» and «Москва — столица России. Утро — лучшее время для
 работы.» No crash in logcat.
+
+## 2026-12-28: GigaAM v4 (branch `feat/gigaam-v4`)
+
+The model is GigaAM v4 e2e-RNNT int8 instead of v3; reasons and PC measurements are in `docs/verification.md`
+of gigaam-android-ime. After an update the mic key opens the model window, because v4 must be downloaded;
+once it is installed, the v3 folder is deleted. `GigaamDictation` takes the model id and file list from
+`ModelSpec.kt` instead of its own copy.
+
+Checked on the PC: the debug APK builds, `GigaamDictationTest` passes, the four download addresses answer
+with the expected sizes. Not tested: the phone (download, dictation, speed, memory, deletion of the v3 folder).

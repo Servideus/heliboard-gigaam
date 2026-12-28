@@ -9,7 +9,7 @@ The speech model was created by the GigaAM authors, not by this application. The
 | HeliBoard keyboard | [HeliBorg/HeliBoard](https://github.com/HeliBorg/HeliBoard) | GPL-3.0; parts from AOSP under Apache-2.0 |
 | App icon | HeliBoard icon by Fabian OvrWrt with contributions from The Eclectic Dyslexic; background colour changed here | CC BY-SA 4.0 |
 | GigaAM model and original code | [salute-developers/GigaAM](https://github.com/salute-developers/GigaAM) | MIT; notice in [third_party/GigaAM-LICENSE.txt](third_party/GigaAM-LICENSE.txt) |
-| GigaAM v3 ONNX conversion | [istupakov/gigaam-v3-onnx](https://huggingface.co/istupakov/gigaam-v3-onnx) | Model card declares MIT |
+| GigaAM v4 ONNX conversion | [istupakov/gigaam-v4-onnx](https://huggingface.co/istupakov/gigaam-v4-onnx) | Model card declares MIT |
 | GigaAM speech core (`libgigaam_core.so`), audio capture, model download | [Servideus/gigaam-android-ime](https://github.com/Servideus/gigaam-android-ime), commit `1cc62f3` | MIT |
 | Rust crates linked into `libgigaam_core.so` | listed in `native/gigaam_core/Cargo.lock` of gigaam-android-ime | MIT, Apache-2.0, ISC or Unlicense (each GPL-3.0 compatible) |
 | ONNX Runtime 1.32.0 (`libonnxruntime.so`) | [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | MIT; notice in [third_party/ONNX-Runtime-LICENSE.txt](third_party/ONNX-Runtime-LICENSE.txt) |
